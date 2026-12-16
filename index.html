@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI Matematika Kelas V - SD Negeri 05 Saukabu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Fredoka untuk tampilan ramah anak SD -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara interaktif tanpa URL eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Font Awesome untuk ikon tambahan -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Pengaturan Font Utama */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #dcfce7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animasi Halus */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Gaya Tombol 3D Ramah Anak */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 10px;
+        }
+
+        /* Efek Kartu Pohon Faktor / Interaktif */
+        .tree-node {
+            transition: transform 0.2s;
+        }
+        .tree-node:hover {
+            transform: scale(1.08);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200">
+
+    <!-- Notifikasi Toast Pengganti alert() -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Modal Kustom untuk Konfirmasi / Detail Hasil -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-sky-400 animate-pop">
+            <div id="modal-icon" class="text-center text-5xl mb-3">🎉</div>
+            <h3 id="modal-title" class="text-2xl font-bold text-center text-slate-800 mb-2">Judul</h3>
+            <div id="modal-body" class="text-slate-600 text-center text-base mb-6 leading-relaxed">Isi pesan</div>
+            <div id="modal-actions" class="flex justify-center gap-3">
+                <button onclick="closeModal()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold py-2.5 px-6 rounded-2xl w-full">
+                    Mengerti!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navigasi Atas (Muncul saat masuk ke dalam halaman materi) -->
+    <header id="app-header" class="hidden sticky top-0 z-40 bg-white/90 backdrop-blur-md shadow-md border-b-4 border-sky-300 px-3 sm:px-6 py-2.5">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+            <!-- Tombol Home Wajib di Setiap Lembar -->
+            <button onclick="goHome()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold px-3.5 py-2 rounded-2xl flex items-center gap-2 text-sm sm:text-base shrink-0">
+                <i class="fas fa-home text-lg"></i>
+                <span>Home</span>
+            </button>
+
+            <!-- Info Progress & Identitas Siswa -->
+            <div class="flex items-center gap-2 sm:gap-4 overflow-hidden">
+                <div class="hidden md:flex items-center gap-1.5 bg-sky-100 text-sky-800 px-3 py-1 rounded-full text-xs font-bold">
+                    <i class="fas fa-user-graduate"></i>
+                    <span id="header-student-info">Siswa Kelas V</span>
+                </div>
+                <div id="step-indicator" class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold truncate">
+                    Tujuan Pembelajaran
+                </div>
+            </div>
+
+            <!-- Tombol Suara -->
+            <button id="sound-toggle" onclick="toggleSound()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl transition" title="Suara Efek">
+                <i id="sound-icon" class="fas fa-volume-up text-sky-600"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- KONTAINER UTAMA APLIKASI -->
+    <main class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 0: COVER / HALAMAN DEPAN MPI                      -->
+        <!-- ========================================================= -->
+        <section id="page-cover" class="animate-pop">
+            <div class="bg-white/95 backdrop-blur rounded-[2rem] shadow-2xl border-4 border-sky-400 overflow-hidden">
+                
+                <!-- Banner Atas Sekolah & Logo -->
+                <div class="bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 text-white p-5 sm:p-8 text-center relative overflow-hidden">
+                    <!-- Dekorasi Latar -->
+                    <div class="absolute -top-6 -left-6 w-28 h-28 bg-white/10 rounded-full"></div>
+                    <div class="absolute -bottom-8 -right-8 w-36 h-36 bg-amber-300/20 rounded-full"></div>
+
+                    <!-- Logo Sekolah -->
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="bg-white p-2.5 rounded-2xl shadow-lg mb-3 inline-block animate-float">
+                            <img 
+                                src="https://i.ibb.co.com/Xfy293Cc/tutwri.png" 
+                                onerror="this.onerror=null; this.src='https://placehold.co/100x100/0284c7/ffffff?text=TUT+WURI';" 
+                                alt="Logo SD Negeri 05 Saukabu" 
+                                class="w-16 h-16 sm:w-20 sm:h-20 object-contain"
+                            >
+                        </div>
+                        <span class="bg-amber-400 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-1 rounded-full tracking-wider uppercase shadow mb-2">
+                            Media Pembelajaran Interaktif (MPI)
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-bold tracking-wide text-sky-100">
+                            SD NEGERI 05 SAUKABU
+                        </h2>
+                        <div class="mt-3 max-w-2xl">
+                            <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-lg mb-2">
+                                Matematika • Kelas V / Fase C
+                            </span>
+                            <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight drop-shadow">
+                                Prinsip FPB dan KPK Dalam Menyelesaikan Masalah Kehidupan Sehari-hari
+                            </h1>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Konten Tengah Cover: Profil Guru & Form Login Siswa -->
+                <div class="p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    
+                    <!-- Kartu Profil Guru Pembuat MPI (5 Kolom) -->
+                    <div class="lg:col-span-5 bg-gradient-to-b from-amber-50 to-orange-50 border-2 border-amber-300 rounded-3xl p-5 text-center shadow-md">
+                        <div class="relative inline-block mb-3">
+                            <img 
+                                src="https://i.ibb.co.com/1Y9t4XTC/Screenshot-2026-12-16-164311.png" 
+                                onerror="this.onerror=null; this.src='https://placehold.co/150x150/f59e0b/ffffff?text=Pak+Snanfi';" 
+                                alt="Foto Pak Guru Snanfi" 
+                                class="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-amber-400 shadow-lg mx-auto bg-white"
+                            >
+                            <span class="absolute bottom-0 right-0 bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full border-2 border-white shadow">
+                                <i class="fas fa-chalkboard-teacher"></i> Guru
+                            </span>
+                        </div>
+                        <p class="text-xs font-bold text-amber-700 uppercase tracking-wider">Disusun Oleh:</p>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-0.5">Pak Guru Snanfi</h3>
+                        <p class="text-sm text-slate-600 mt-1">Wali Kelas V • SD Negeri 05 Saukabu</p>
+                        
+                        <div class="mt-4 bg-white/80 rounded-2xl p-3 text-xs sm:text-sm text-slate-700 border border-amber-200 italic">
+                            "Halo anak-anak hebat! Mari belajar FPB dan KPK dengan cara yang seru, mudah dipahami, dan menyenangkan!"
+                        </div>
+                    </div>
+
+                    <!-- Form Data Peserta Didik (Tanpa Nomor Absen) & Menu Navigasi (7 Kolom) -->
+                    <div class="lg:col-span-7 flex flex-col gap-5">
+                        <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+                            <div class="flex items-center gap-2.5 mb-4">
+                                <div class="w-10 h-10 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-lg shadow">
+                                    <i class="fas fa-id-card"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-800">Data Peserta Didik</h3>
+                                    <p class="text-xs sm:text-sm text-slate-500">Isi nama dan kelasmu dulu sebelum mulai belajar ya!</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="input-nama" class="block text-sm font-bold text-slate-700 mb-1">
+                                        Nama Lengkap Siswa <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        id="input-nama" 
+                                        placeholder="Contoh: Yohanes Wabia" 
+                                        class="w-full px-4 py-3 rounded-2xl border-2 border-sky-300 focus:border-sky-500 focus:outline-none bg-white font-bold text-slate-800 text-base"
+                                    >
+                                </div>
+                                <div>
+                                    <label for="input-kelas" class="block text-sm font-bold text-slate-700 mb-1">
+                                        Kelas / Fase <span class="text-rose-500">*</span>
+                                    </label>
+                                    <select 
+                                        id="input-kelas" 
+                                        class="w-full px-4 py-3 rounded-2xl border-2 border-sky-300 focus:border-sky-500 focus:outline-none bg-white font-bold text-slate-800 text-base"
+                                    >
+                                        <option value="Kelas V A (Fase C)">Kelas V A (Fase C)</option>
+                                        <option value="Kelas V B (Fase C)">Kelas V B (Fase C)</option>
+                                        <option value="Kelas V (Fase C)" selected>Kelas V (Fase C)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                                <button onclick="saveStudentProfile()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-5 py-2.5 rounded-2xl text-sm flex items-center gap-2">
+                                    <i class="fas fa-save"></i>
+                                    <span>Simpan Data Siswa</span>
+                                </button>
+                                <span id="saved-status-badge" class="text-xs font-bold text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+                                    Status: Belum disimpan
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Mulai Belajar (Alur Terstruktur) -->
+                        <button onclick="startLearning()" class="btn-3d w-full bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:from-amber-500 hover:to-orange-500 text-slate-900 font-extrabold text-lg sm:text-xl py-4 px-6 rounded-3xl flex items-center justify-center gap-3 shadow-lg">
+                            <span>MULAI BELAJAR SEKARANG</span>
+                            <i class="fas fa-rocket text-2xl animate-bounce"></i>
+                        </button>
+
+                        <!-- Menu Lompat Cepat Antar Bagian -->
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1">
+                            <button onclick="navigateTo('tujuan')" class="bg-blue-100 hover:bg-blue-200 text-blue-800 p-2 rounded-2xl text-center transition">
+                                <div class="text-lg">🎯</div>
+                                <div class="text-[11px] font-extrabold leading-tight mt-1">1. Tujuan</div>
+                            </button>
+                            <button onclick="navigateTo('awal')" class="bg-purple-100 hover:bg-purple-200 text-purple-800 p-2 rounded-2xl text-center transition">
+                                <div class="text-lg">🔍</div>
+                                <div class="text-[11px] font-extrabold leading-tight mt-1">2. Tes Awal</div>
+                            </button>
+                            <button onclick="navigateTo('materi')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 p-2 rounded-2xl text-center transition">
+                                <div class="text-lg">📚</div>
+                                <div class="text-[11px] font-extrabold leading-tight mt-1">3. Materi</div>
+                            </button>
+                            <button onclick="navigateTo('game')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 p-2 rounded-2xl text-center transition">
+                                <div class="text-lg">🎮</div>
+                                <div class="text-[11px] font-extrabold leading-tight mt-1">4. Game</div>
+                            </button>
+                            <button onclick="navigateTo('akhir')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 p-2 rounded-2xl text-center transition">
+                                <div class="text-lg">📝</div>
+                                <div class="text-[11px] font-extrabold leading-tight mt-1">5. Evaluasi</div>
+                            </button>
+                            <button onclick="navigateTo('refleksi')" class="bg-teal-100 hover:bg-teal-200 text-teal-800 p-2 rounded-2xl text-center transition">
+                                <div class="text-lg">💭</div>
+                                <div class="text-[11px] font-extrabold leading-tight mt-1">6. Refleksi</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 1: TUJUAN PEMBELAJARAN                            -->
+        <!-- ========================================================= -->
+        <section id="page-tujuan" class="hidden animate-pop">
+            <div class="bg-white rounded-[2rem] shadow-xl border-4 border-blue-400 p-5 sm:p-8">
+                <div class="flex flex-col sm:flex-row items-center gap-4 mb-6 pb-4 border-b-2 border-slate-100">
+                    <!-- Ilustrasi SVG Target Belajar -->
+                    <div class="w-20 h-20 bg-blue-100 rounded-3xl flex items-center justify-center shrink-0">
+                        <svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
+                            <circle cx="32" cy="32" r="26" fill="#EF4444"/>
+                            <circle cx="32" cy="32" r="18" fill="#FFFFFF"/>
+                            <circle cx="32" cy="32" r="10" fill="#EF4444"/>
+                            <circle cx="32" cy="32" r="4" fill="#FACC15"/>
+                            <path d="M46 18L56 8M56 8H48M56 8V16" stroke="#1E293B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="text-center sm:text-left">
+                        <span class="bg-blue-100 text-blue-700 font-extrabold text-xs px-3 py-1 rounded-full">TAHAP 1 DARI 6</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">Tujuan Pembelajaran</h2>
+                        <p class="text-slate-600 text-sm sm:text-base">Apa saja yang akan kita kuasai hari ini bersama Pak Guru Snanfi?</p>
+                    </div>
+                </div>
+
+                <!-- 3 Kartu Tujuan Pembelajaran -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+                    <!-- Tujuan 1 -->
+                    <div class="bg-gradient-to-br from-sky-50 to-blue-100 border-2 border-blue-300 rounded-3xl p-5 flex flex-col items-center text-center shadow-sm">
+                        <div class="w-14 h-14 bg-blue-500 text-white rounded-2xl flex items-center justify-center text-2xl font-extrabold shadow mb-3">
+                            1
+                        </div>
+                        <div class="text-4xl mb-2">🧩</div>
+                        <h3 class="font-extrabold text-lg text-slate-800 mb-2">Memahami Faktor Bilangan</h3>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            Peserta didik memahami <strong>faktor</strong> dalam pembentuk sebuah bilangan dengan mudah.
+                        </p>
+                    </div>
+
+                    <!-- Tujuan 2 -->
+                    <div class="bg-gradient-to-br from-amber-50 to-orange-100 border-2 border-amber-300 rounded-3xl p-5 flex flex-col items-center text-center shadow-sm">
+                        <div class="w-14 h-14 bg-amber-500 text-white rounded-2xl flex items-center justify-center text-2xl font-extrabold shadow mb-3">
+                            2
+                        </div>
+                        <div class="text-4xl mb-2">📖</div>
+                        <h3 class="font-extrabold text-lg text-slate-800 mb-2">Menyelesaikan Soal Cerita</h3>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            Peserta didik dapat menerapkan <strong>FPB dan KPK</strong> dalam penyelesaian soal cerita sederhana.
+                        </p>
+                    </div>
+
+                    <!-- Tujuan 3 -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-green-100 border-2 border-emerald-300 rounded-3xl p-5 flex flex-col items-center text-center shadow-sm">
+                        <div class="w-14 h-14 bg-emerald-500 text-white rounded-2xl flex items-center justify-center text-2xl font-extrabold shadow mb-3">
+                            3
+                        </div>
+                        <div class="text-4xl mb-2">🌴</div>
+                        <h3 class="font-extrabold text-lg text-slate-800 mb-2">Manfaat Kehidupan Nyata</h3>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            Peserta didik bisa memanfaatkan <strong>FPB dan KPK</strong> dalam kehidupan nyata sehari-hari.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="flex flex-wrap justify-between items-center gap-3 pt-4 border-t-2 border-slate-100">
+                    <button onclick="goHome()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+                        <i class="fas fa-home"></i> Home
+                    </button>
+                    <button onclick="navigateTo('awal')" class="btn-3d bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-6 py-3 rounded-2xl flex items-center gap-2 ml-auto">
+                        <span>Lanjut ke Asesmen Awal</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 2: ASESMEN AWAL (5 STUDI KASUS + FEEDBACK)        -->
+        <!-- ========================================================= -->
+        <section id="page-awal" class="hidden animate-pop">
+            <div class="bg-white rounded-[2rem] shadow-xl border-4 border-purple-400 p-5 sm:p-8">
+                <div class="flex flex-col sm:flex-row items-center gap-4 mb-6 pb-4 border-b-2 border-slate-100">
+                    <div class="w-20 h-20 bg-purple-100 rounded-3xl flex items-center justify-center text-4xl shrink-0">
+                        🕵️‍♂️
+                    </div>
+                    <div class="text-center sm:text-left">
+                        <span class="bg-purple-100 text-purple-700 font-extrabold text-xs px-3 py-1 rounded-full">TAHAP 2 DARI 6 • PEMANASAN</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">Asesmen Awal (Studi Kasus)</h2>
+                        <p class="text-slate-600 text-sm sm:text-base">Jawab 5 cerita singkat di bawah ini untuk melihat pemahaman awalmu. Langsung ada tanggapan dari Pak Guru!</p>
+                    </div>
+                </div>
+
+                <!-- Wadah 5 Pertanyaan Studi Kasus -->
+                <div id="diagnostic-container" class="space-y-6 mb-8"></div>
+
+                <!-- Navigasi Bawah -->
+                <div class="flex flex-wrap justify-between items-center gap-3 pt-4 border-t-2 border-slate-100">
+                    <button onclick="navigateTo('tujuan')" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+                        <i class="fas fa-arrow-left"></i> Sebelumnya
+                    </button>
+                    <button onclick="navigateTo('materi')" class="btn-3d bg-purple-600 hover:bg-purple-700 text-white font-extrabold px-6 py-3 rounded-2xl flex items-center gap-2 ml-auto">
+                        <span>Masuk ke Materi Inti</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 3: MATERI PELAJARAN INTERAKTIF                    -->
+        <!-- ========================================================= -->
+        <section id="page-materi" class="hidden animate-pop">
+            <div class="bg-white rounded-[2rem] shadow-xl border-4 border-emerald-400 p-5 sm:p-8">
+                <div class="flex flex-col sm:flex-row items-center gap-4 mb-6 pb-4 border-b-2 border-slate-100">
+                    <div class="w-20 h-20 bg-emerald-100 rounded-3xl flex items-center justify-center text-4xl shrink-0">
+                        📚
+                    </div>
+                    <div class="text-center sm:text-left">
+                        <span class="bg-emerald-100 text-emerald-700 font-extrabold text-xs px-3 py-1 rounded-full">TAHAP 3 DARI 6 • BELAJAR KONSEP</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">Prinsip FPB & KPK Sehari-hari</h2>
+                        <p class="text-slate-600 text-sm sm:text-base">Klik tab di bawah ini satu per satu agar mudah dipahami ya!</p>
+                    </div>
+                </div>
+
+                <!-- Tab Navigasi Sub-Materi -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
+                    <button onclick="switchMateriTab(1)" id="tab-materi-1" class="materi-tab btn-3d bg-emerald-500 text-white font-extrabold py-3 px-3 rounded-2xl text-xs sm:text-sm">
+                        1. Faktor Bilangan
+                    </button>
+                    <button onclick="switchMateriTab(2)" id="tab-materi-2" class="materi-tab btn-3d bg-slate-100 text-slate-700 font-extrabold py-3 px-3 rounded-2xl text-xs sm:text-sm">
+                        2. Mengenal FPB
+                    </button>
+                    <button onclick="switchMateriTab(3)" id="tab-materi-3" class="materi-tab btn-3d bg-slate-100 text-slate-700 font-extrabold py-3 px-3 rounded-2xl text-xs sm:text-sm">
+                        3. Mengenal KPK
+                    </button>
+                    <button onclick="switchMateriTab(4)" id="tab-materi-4" class="materi-tab btn-3d bg-slate-100 text-slate-700 font-extrabold py-3 px-3 rounded-2xl text-xs sm:text-sm">
+                        4. Kata Kunci Soal
+                    </button>
+                </div>
+
+                <!-- Konten Sub-Materi 1: Faktor Bilangan + Alat Bantu Interaktif -->
+                <div id="materi-content-1" class="materi-panel space-y-5">
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-5">
+                        <h3 class="text-xl font-extrabold text-sky-800 mb-2">🧩 Apa itu Faktor Bilangan?</h3>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            <strong>Faktor bilangan</strong> adalah semua bilangan yang dapat membagi habis suatu bilangan tanpa sisa.
+                        </p>
+                        <div class="mt-4 bg-white rounded-2xl p-4 border border-sky-200">
+                            <p class="font-bold text-slate-800 mb-2">🍊 Contoh: Ada 6 buah jeruk. Bisa dibagi rata ke berapa piring?</p>
+                            <ul class="space-y-1.5 text-sm sm:text-base text-slate-700">
+                                <li>• Dibagi <strong>1</strong> piring = isi 6 jeruk (Habis!)</li>
+                                <li>• Dibagi <strong>2</strong> piring = isi 3 jeruk (Habis!)</li>
+                                <li>• Dibagi <strong>3</strong> piring = isi 2 jeruk (Habis!)</li>
+                                <li>• Dibagi <strong>6</strong> piring = isi 1 jeruk (Habis!)</li>
+                            </ul>
+                            <p class="mt-3 font-extrabold text-emerald-700 bg-emerald-50 p-2.5 rounded-xl">
+                                Jadi, Faktor dari 6 adalah: 1, 2, 3, dan 6.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Alat Interaktif Cek Faktor Bilangan -->
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-3xl p-5">
+                        <h4 class="font-extrabold text-lg text-amber-900 mb-2">🧪 Ayo Coba Mesin Pencari Faktor!</h4>
+                        <p class="text-sm text-slate-700 mb-3">Pilih salah satu angka di bawah ini untuk melihat faktor pembentuknya:</p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <button onclick="showInteractiveFactors(8)" class="btn-3d bg-white hover:bg-amber-200 border-2 border-amber-400 font-extrabold px-4 py-2 rounded-xl">Angka 8</button>
+                            <button onclick="showInteractiveFactors(12)" class="btn-3d bg-white hover:bg-amber-200 border-2 border-amber-400 font-extrabold px-4 py-2 rounded-xl">Angka 12</button>
+                            <button onclick="showInteractiveFactors(15)" class="btn-3d bg-white hover:bg-amber-200 border-2 border-amber-400 font-extrabold px-4 py-2 rounded-xl">Angka 15</button>
+                            <button onclick="showInteractiveFactors(20)" class="btn-3d bg-white hover:bg-amber-200 border-2 border-amber-400 font-extrabold px-4 py-2 rounded-xl">Angka 20</button>
+                        </div>
+                        <div id="factor-machine-result" class="bg-white rounded-2xl p-4 border border-amber-200 font-bold text-slate-700">
+                            Klik salah satu tombol angka di atas untuk melihat hasilnya! 👆
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Konten Sub-Materi 2: FPB (Faktor Persekutuan Terbesar) -->
+                <div id="materi-content-2" class="materi-panel hidden space-y-5">
+                    <div class="bg-orange-50 border-2 border-orange-200 rounded-3xl p-5">
+                        <h3 class="text-xl font-extrabold text-orange-800 mb-2">🧺 FPB (Faktor Persekutuan Terbesar)</h3>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            <strong>FPB</strong> digunakan saat kita ingin <strong>membagi atau mengelompokkan</strong> dua jenis benda atau lebih ke dalam jumlah wadah paling banyak secara <strong>sama rata</strong>.
+                        </p>
+
+                        <!-- Ilustrasi Contoh Cerita FPB -->
+                        <div class="mt-4 bg-white rounded-2xl p-4 border-2 border-orange-200">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="text-3xl">🍍🍌</span>
+                                <h4 class="font-extrabold text-slate-800">Contoh Cerita di Saukabu:</h4>
+                            </div>
+                            <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-3">
+                                Mama punya <strong>8 buah nanas</strong> dan <strong>12 buah pisang</strong>. Buah tersebut akan dimasukkan ke dalam kantong plastik dengan isi <strong>sama banyak</strong>. Berapa kantong paling banyak yang dibutuhkan?
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                                    <strong>Faktor dari 8:</strong><br>1, 2, <span class="bg-emerald-300 px-1.5 rounded font-extrabold">4</span>, 8
+                                </div>
+                                <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                                    <strong>Faktor dari 12:</strong><br>1, 2, 3, <span class="bg-emerald-300 px-1.5 rounded font-extrabold">4</span>, 6, 12
+                                </div>
+                            </div>
+                            <div class="mt-3 bg-emerald-100 text-emerald-900 p-3 rounded-xl font-extrabold text-sm sm:text-base">
+                                ✅ Faktor yang sama adalah 1, 2, dan 4. Yang PALING BESAR adalah 4.<br>
+                                Jadi FPB dari 8 dan 12 = <strong>4 kantong plastik</strong>!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Konten Sub-Materi 3: KPK (Kelipatan Persekutuan Terkecil) -->
+                <div id="materi-content-3" class="materi-panel hidden space-y-5">
+                    <div class="bg-indigo-50 border-2 border-indigo-200 rounded-3xl p-5">
+                        <h3 class="text-xl font-extrabold text-indigo-800 mb-2">⏰ KPK (Kelipatan Persekutuan Terkecil)</h3>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            <strong>KPK</strong> digunakan saat kita ingin mengetahui kapan dua kejadian yang berulang akan terjadi <strong>bersama-sama lagi</strong>.
+                        </p>
+
+                        <!-- Ilustrasi Contoh Cerita KPK -->
+                        <div class="mt-4 bg-white rounded-2xl p-4 border-2 border-indigo-200">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="text-3xl">🚤🐟</span>
+                                <h4 class="font-extrabold text-slate-800">Contoh Cerita di Pelabuhan:</h4>
+                            </div>
+                            <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-3">
+                                Perahu Nelayan A melaut setiap <strong>3 hari sekali</strong>. Perahu Nelayan B melaut setiap <strong>4 hari sekali</strong>. Jika hari ini berangkat bersama, berapa hari lagi mereka berangkat bersama-sama?
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200">
+                                    <strong>Kelipatan 3:</strong><br>3, 6, 9, <span class="bg-amber-300 px-1.5 rounded font-extrabold">12</span>, 15, 18...
+                                </div>
+                                <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200">
+                                    <strong>Kelipatan 4:</strong><br>4, 8, <span class="bg-amber-300 px-1.5 rounded font-extrabold">12</span>, 16, 20...
+                                </div>
+                            </div>
+                            <div class="mt-3 bg-emerald-100 text-emerald-900 p-3 rounded-xl font-extrabold text-sm sm:text-base">
+                                ✅ Kelipatan yang sama paling awal (terkecil) adalah 12.<br>
+                                Jadi mereka berangkat bersama lagi <strong>12 hari lagi</strong>!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Konten Sub-Materi 4: Trik Membedakan Soal Cerita FPB vs KPK -->
+                <div id="materi-content-4" class="materi-panel hidden space-y-5">
+                    <div class="bg-teal-50 border-2 border-teal-300 rounded-3xl p-5">
+                        <h3 class="text-xl font-extrabold text-teal-900 mb-3">🔑 Rahasia Mudah Membedakan Soal FPB & KPK</h3>
+                        <p class="text-sm sm:text-base text-slate-700 mb-4">Perhatikan kata-kata ajaib di dalam soal cerita berikut ini:</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Kotak Kata Kunci FPB -->
+                            <div class="bg-white rounded-2xl p-4 border-4 border-orange-300 shadow-sm">
+                                <div class="flex items-center gap-2 text-orange-600 font-extrabold text-lg mb-2">
+                                    <span class="text-2xl">🎁</span> PAKAI CARA FPB JIKA ADA KATA:
+                                </div>
+                                <ul class="space-y-2 text-slate-700 font-bold text-sm sm:text-base">
+                                    <li class="bg-orange-50 px-3 py-2 rounded-xl">✅ Dibagi sama banyak</li>
+                                    <li class="bg-orange-50 px-3 py-2 rounded-xl">✅ Dimasukkan ke kantong / piring / kotak</li>
+                                    <li class="bg-orange-50 px-3 py-2 rounded-xl">✅ Jumlah paling banyak / terbanyak</li>
+                                </ul>
+                            </div>
+
+                            <!-- Kotak Kata Kunci KPK -->
+                            <div class="bg-white rounded-2xl p-4 border-4 border-indigo-300 shadow-sm">
+                                <div class="flex items-center gap-2 text-indigo-600 font-extrabold text-lg mb-2">
+                                    <span class="text-2xl">📅</span> PAKAI CARA KPK JIKA ADA KATA:
+                                </div>
+                                <ul class="space-y-2 text-slate-700 font-bold text-sm sm:text-base">
+                                    <li class="bg-indigo-50 px-3 py-2 rounded-xl">✅ Bersama-sama lagi / serentak</li>
+                                    <li class="bg-indigo-50 px-3 py-2 rounded-xl">✅ Setiap ... hari / menit / jam sekali</li>
+                                    <li class="bg-indigo-50 px-3 py-2 rounded-xl">✅ Pada tanggal berapa bertemu lagi</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="flex flex-wrap justify-between items-center gap-3 pt-6 mt-6 border-t-2 border-slate-100">
+                    <button onclick="navigateTo('awal')" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+                        <i class="fas fa-arrow-left"></i> Asesmen Awal
+                    </button>
+                    <button onclick="navigateTo('game')" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-3 rounded-2xl flex items-center gap-2 ml-auto">
+                        <span>Main Game Edukasi!</span>
+                        <i class="fas fa-gamepad text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 4: GAME EDUKASI INTERAKTIF PENUH ILUSTRASI        -->
+        <!-- ========================================================= -->
+        <section id="page-game" class="hidden animate-pop">
+            <div class="bg-white rounded-[2rem] shadow-xl border-4 border-amber-400 p-4 sm:p-7">
+                <!-- Header Game -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-5 pb-4 border-b-2 border-slate-100">
+                    <div class="flex items-center gap-3 text-center sm:text-left">
+                        <div class="w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center text-4xl shrink-0 animate-bounce">
+                            🏝️
+                        </div>
+                        <div>
+                            <span class="bg-amber-100 text-amber-800 font-extrabold text-xs px-3 py-1 rounded-full">TAHAP 4 DARI 6 • GAME SERU</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">Petualangan Pulau Saukabu: FPB & KPK</h2>
+                        </div>
+                    </div>
+
+                    <!-- Skor & Bintang Game -->
+                    <div class="flex items-center gap-3 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow">
+                        <div class="text-center">
+                            <div class="text-[10px] text-amber-300 font-bold uppercase">Level</div>
+                            <div id="game-level-display" class="font-extrabold text-lg">1 / 6</div>
+                        </div>
+                        <div class="h-8 w-0.5 bg-slate-700"></div>
+                        <div class="text-center">
+                            <div class="text-[10px] text-emerald-300 font-bold uppercase">Skor</div>
+                            <div id="game-score-display" class="font-extrabold text-lg text-amber-400">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Area Panggung Ilustrasi Game (SVG Kaya Warna & Animasi) -->
+                <div id="game-stage" class="bg-gradient-to-b from-sky-300 via-sky-100 to-amber-100 rounded-3xl border-4 border-sky-300 p-4 sm:p-6 relative overflow-hidden">
+                    
+                    <!-- Ilustrasi SVG Pemandangan Pantai & Karakter -->
+                    <div id="game-illustration-box" class="flex justify-center items-center mb-4">
+                        <!-- Diisi dinamis oleh JS sesuai soal game -->
+                    </div>
+
+                    <!-- Kotak Cerita Misi Game -->
+                    <div class="bg-white/95 backdrop-blur rounded-2xl p-4 sm:p-5 shadow-md border-2 border-amber-300 max-w-2xl mx-auto text-center">
+                        <span id="game-badge-type" class="inline-block bg-indigo-100 text-indigo-800 font-extrabold text-xs px-3 py-1 rounded-full mb-2">
+                            MISI KELIPATAN
+                        </span>
+                        <h3 id="game-question-text" class="text-lg sm:text-xl font-extrabold text-slate-800 leading-snug mb-2">
+                            Memuat permainan...
+                        </h3>
+                        <p id="game-hint-text" class="text-xs sm:text-sm text-slate-500 font-semibold mb-4">
+                            Petunjuk muncul di sini
+                        </p>
+
+                        <!-- Pilihan Jawaban Berbentuk Kartu Bergambar -->
+                        <div id="game-options-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <!-- Tombol opsi game diisi JS -->
+                        </div>
+                    </div>
+
+                    <!-- Feedback Animasi Game -->
+                    <div id="game-feedback-banner" class="hidden mt-4 max-w-xl mx-auto rounded-2xl p-3.5 text-center font-extrabold text-base shadow-lg animate-pop">
+                    </div>
+                </div>
+
+                <!-- Tombol Reset Game & Navigasi -->
+                <div class="flex flex-wrap justify-between items-center gap-3 pt-5 mt-5 border-t-2 border-slate-100">
+                    <button onclick="navigateTo('materi')" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-3 rounded-2xl flex items-center gap-2 text-sm">
+                        <i class="fas fa-arrow-left"></i> Materi
+                    </button>
+                    <button onclick="initGame()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold px-4 py-3 rounded-2xl flex items-center gap-2 text-sm">
+                        <i class="fas fa-redo"></i> Ulangi Game
+                    </button>
+                    <button onclick="navigateTo('akhir')" class="btn-3d bg-rose-500 hover:bg-rose-600 text-white font-extrabold px-5 py-3 rounded-2xl flex items-center gap-2 text-sm ml-auto">
+                        <span>Lanjut Asesmen Akhir</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 5: ASESMEN AKHIR (10 SOAL PG + SIMPAN & KIRIM)     -->
+        <!-- ========================================================= -->
+        <section id="page-akhir" class="hidden animate-pop">
+            <div class="bg-white rounded-[2rem] shadow-xl border-4 border-rose-400 p-5 sm:p-8">
+                <div class="flex flex-col sm:flex-row items-center gap-4 mb-6 pb-4 border-b-2 border-slate-100">
+                    <div class="w-20 h-20 bg-rose-100 rounded-3xl flex items-center justify-center text-4xl shrink-0">
+                        📝
+                    </div>
+                    <div class="text-center sm:text-left">
+                        <span class="bg-rose-100 text-rose-700 font-extrabold text-xs px-3 py-1 rounded-full">TAHAP 5 DARI 6 • EVALUASI</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">Asesmen Akhir (10 Soal)</h2>
+                        <p class="text-slate-600 text-sm sm:text-base">Pilih satu jawaban yang paling benar (A, B, C, atau D). Baca perlahan dan teliti ya!</p>
+                    </div>
+                </div>
+
+                <!-- Identitas Siswa Aktif di Halaman Evaluasi -->
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 mb-6 flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-sm font-bold text-slate-700">
+                        <i class="fas fa-user-check text-emerald-600 mr-1"></i>
+                        Peserta Didik: <span id="eval-student-name" class="text-slate-900 font-extrabold underline">Belum diisi</span> 
+                        (<span id="eval-student-class" class="text-slate-800">Kelas V</span>)
+                    </div>
+                    <span id="eval-answered-count" class="bg-white text-rose-700 font-extrabold text-xs px-3 py-1 rounded-full border border-rose-200">
+                        Terjawab: 0 / 10
+                    </span>
+                </div>
+
+                <!-- Kontainer 10 Soal Pilihan Ganda -->
+                <div id="final-quiz-container" class="space-y-6 mb-8"></div>
+
+                <!-- Kartu Hasil Nilai (Muncul setelah Simpan & Hitung) -->
+                <div id="final-score-card" class="hidden bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-3xl p-6 mb-6 shadow-xl text-center animate-pop">
+                    <div class="text-5xl mb-2">🏆</div>
+                    <h3 class="text-2xl font-extrabold">Hasil Asesmen Akhir Kamu!</h3>
+                    <p id="score-student-label" class="text-emerald-100 font-bold text-sm mt-1">Nama Siswa - Kelas V</p>
+                    <div class="my-4 inline-block bg-white text-slate-900 px-8 py-4 rounded-3xl shadow-inner">
+                        <div class="text-xs font-extrabold uppercase text-slate-400">Nilai Akhir</div>
+                        <div id="final-numeric-score" class="text-5xl font-extrabold text-emerald-600">100</div>
+                        <div id="final-correct-detail" class="text-xs font-bold text-slate-600 mt-1">Benar 10 dari 10 soal</div>
+                    </div>
+                    <p id="final-teacher-comment" class="text-sm sm:text-base font-bold max-w-lg mx-auto">
+                        Luar biasa! Kamu sudah memahami prinsip FPB dan KPK dengan sangat baik.
+                    </p>
+                </div>
+
+                <!-- Tombol Aksi Wajib: SIMPAN & KIRIM -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-5 mb-6">
+                    <h4 class="font-extrabold text-slate-800 text-center mb-3">Selesai mengerjakan semua soal? Klik tombol di bawah ini:</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button onclick="saveFinalAssessment()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 text-base shadow">
+                            <i class="fas fa-save text-xl"></i>
+                            <span>SIMPAN JAWABAN & NILAI</span>
+                        </button>
+                        <button onclick="sendFinalAssessment()" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white font-extrabold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 text-base shadow">
+                            <i class="fas fa-paper-plane text-xl"></i>
+                            <span>KIRIM KE PAK GURU SNANFI</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="flex flex-wrap justify-between items-center gap-3 pt-4 border-t-2 border-slate-100">
+                    <button onclick="navigateTo('game')" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+                        <i class="fas fa-arrow-left"></i> Game Edukasi
+                    </button>
+                    <button onclick="navigateTo('refleksi')" class="btn-3d bg-teal-600 hover:bg-teal-700 text-white font-extrabold px-6 py-3 rounded-2xl flex items-center gap-2 ml-auto">
+                        <span>Lanjut ke Refleksi</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 6: REFLEKSI PENGALAMAN BELAJAR                    -->
+        <!-- ========================================================= -->
+        <section id="page-refleksi" class="hidden animate-pop">
+            <div class="bg-white rounded-[2rem] shadow-xl border-4 border-teal-400 p-5 sm:p-8">
+                <div class="flex flex-col sm:flex-row items-center gap-4 mb-6 pb-4 border-b-2 border-slate-100">
+                    <div class="w-20 h-20 bg-teal-100 rounded-3xl flex items-center justify-center text-4xl shrink-0">
+                        💭
+                    </div>
+                    <div class="text-center sm:text-left">
+                        <span class="bg-teal-100 text-teal-700 font-extrabold text-xs px-3 py-1 rounded-full">TAHAP 6 DARI 6 • PENUTUP</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">Refleksi Pengalaman Belajar</h2>
+                        <p class="text-slate-600 text-sm sm:text-base">Ceritakan perasaan dan pengalaman belajarmu hari ini kepada Pak Guru Snanfi!</p>
+                    </div>
+                </div>
+
+                <!-- Pilihan Emotikon Perasaan -->
+                <div class="mb-6">
+                    <label class="block font-extrabold text-slate-800 text-base sm:text-lg mb-3">
+                        1. Bagaimana perasaanmu setelah belajar materi FPB & KPK hari ini?
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <button onclick="selectMood('Sangat Senang & Paham 😄', this)" class="mood-btn bg-slate-50 hover:bg-amber-100 border-2 border-slate-200 rounded-2xl p-4 text-center transition">
+                            <div class="text-4xl mb-1">😄</div>
+                            <div class="font-extrabold text-xs sm:text-sm text-slate-800">Sangat Senang</div>
+                        </button>
+                        <button onclick="selectMood('Senang & Cukup Paham 🙂', this)" class="mood-btn bg-slate-50 hover:bg-amber-100 border-2 border-slate-200 rounded-2xl p-4 text-center transition">
+                            <div class="text-4xl mb-1">🙂</div>
+                            <div class="font-extrabold text-xs sm:text-sm text-slate-800">Senang</div>
+                        </button>
+                        <button onclick="selectMood('Masih Perlu Latihan 🤔', this)" class="mood-btn bg-slate-50 hover:bg-amber-100 border-2 border-slate-200 rounded-2xl p-4 text-center transition">
+                            <div class="text-4xl mb-1">🤔</div>
+                            <div class="font-extrabold text-xs sm:text-sm text-slate-800">Perlu Latihan</div>
+                        </button>
+                        <button onclick="selectMood('Suka Game Edukasinya 🎮', this)" class="mood-btn bg-slate-50 hover:bg-amber-100 border-2 border-slate-200 rounded-2xl p-4 text-center transition">
+                            <div class="text-4xl mb-1">🤩</div>
+                            <div class="font-extrabold text-xs sm:text-sm text-slate-800">Seru Banget!</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pilihan Bagian Paling Disukai -->
+                <div class="mb-6">
+                    <label class="block font-extrabold text-slate-800 text-base sm:text-lg mb-2">
+                        2. Bagian mana yang paling kamu sukai di MPI ini?
+                    </label>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="toggleFavPart('Materi Bergambar', this)" class="fav-part-btn bg-slate-100 border-2 border-slate-200 px-4 py-2 rounded-xl font-bold text-sm">📚 Materi Bergambar</button>
+                        <button onclick="toggleFavPart('Mesin Faktor', this)" class="fav-part-btn bg-slate-100 border-2 border-slate-200 px-4 py-2 rounded-xl font-bold text-sm">🧪 Mesin Faktor</button>
+                        <button onclick="toggleFavPart('Game Pulau Saukabu', this)" class="fav-part-btn bg-slate-100 border-2 border-slate-200 px-4 py-2 rounded-xl font-bold text-sm">🏝️ Game Pulau Saukabu</button>
+                        <button onclick="toggleFavPart('Soal Cerita Kehidupan Nyata', this)" class="fav-part-btn bg-slate-100 border-2 border-slate-200 px-4 py-2 rounded-xl font-bold text-sm">🍍 Soal Cerita Sehari-hari</button>
+                    </div>
+                </div>
+
+                <!-- Kolom Tulis Cerita Refleksi -->
+                <div class="mb-6">
+                    <label for="reflection-text" class="block font-extrabold text-slate-800 text-base sm:text-lg mb-2">
+                        3. Tuliskan hal baru yang kamu pelajari hari ini:
+                    </label>
+                    <textarea 
+                        id="reflection-text" 
+                        rows="3" 
+                        placeholder="Contoh: Hari ini saya belajar cara membagi buah sama rata memakai FPB dan bermain game seru..."
+                        class="w-full p-4 rounded-2xl border-2 border-teal-300 focus:border-teal-500 focus:outline-none text-slate-800 font-semibold"
+                    ></textarea>
+                </div>
+
+                <!-- Tombol Simpan Refleksi -->
+                <button onclick="submitReflection()" class="btn-3d w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold py-4 px-6 rounded-2xl text-lg flex items-center justify-center gap-2 shadow-lg mb-6">
+                    <i class="fas fa-heart"></i>
+                    <span>SIMPAN REFLEKSI & SELESAI BELAJAR</span>
+                </button>
+
+                <!-- Navigasi Bawah -->
+                <div class="flex flex-wrap justify-between items-center gap-3 pt-4 border-t-2 border-slate-100">
+                    <button onclick="navigateTo('akhir')" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+                        <i class="fas fa-arrow-left"></i> Asesmen Akhir
+                    </button>
+                    <button onclick="goHome()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold px-6 py-3 rounded-2xl flex items-center gap-2 ml-auto">
+                        <i class="fas fa-home"></i> Kembali ke Halaman Cover
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Kecil -->
+    <footer class="text-center text-xs sm:text-sm text-slate-600 py-4 px-4 font-semibold">
+        © 2026 SD Negeri 05 Saukabu • Media Pembelajaran Interaktif oleh Pak Guru Snanfi
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- SCRIPT LOGIKA APLIKASI, AUDIO, GAME & EVALUASI            -->
+    <!-- ========================================================= -->
+    <script>
+        // =========================================================
+        // KONFIGURASI GOOGLE APPS SCRIPT (LINK WEB APP AKTIF)
+        // =========================================================
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx78edE6PYOvSAsQz9l8X2RIhOuCB9tNgD5UED5lqcDXIRldCv6hskLRDNIz3pzNKjMuw/exec";
+
+        // --- 1. STATE APLIKASI ---
+        const appState = {
+            studentName: '',
+            studentClass: 'Kelas V (Fase C)',
+            soundEnabled: true,
+            currentPage: 'cover',
+            diagnosticAnswers: {},
+            finalAnswers: {},
+            finalScore: null,
+            finalCorrectCount: 0,
+            reflectionMood: '',
+            reflectionParts: [],
+            reflectionNote: ''
+        };
+
+        // --- 2. SISTEM AUDIO (TONE.JS) ---
+        let synth = null;
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+            }
+        }
+
+        function playSound(type) {
+            if (!appState.soundEnabled) return;
+            try {
+                initAudio();
+                if (!synth) return;
+                if (Tone.context.state !== 'running') Tone.start();
+
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease('C5', '32n', now);
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.08);
+                    synth.triggerAttackRelease('G5', '8n', now + 0.16);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease('E3', '16n', now);
+                    synth.triggerAttackRelease('C3', '8n', now + 0.1);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.1);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.2);
+                    synth.triggerAttackRelease('C6', '4n', now + 0.3);
+                }
+            } catch (e) {
+                console.warn('Audio belum aktif:', e);
+            }
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (appState.soundEnabled) {
+                icon.className = 'fas fa-volume-up text-sky-600';
+                showToast('🔊 Suara efek diaktifkan', 'info');
+            } else {
+                icon.className = 'fas fa-volume-mute text-slate-400';
+                showToast('🔇 Suara efek dimatikan', 'info');
+            }
+        }
+
+        // --- 3. NOTIFIKASI TOAST & MODAL (PENGGANTI ALERT) ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-300',
+                error: 'bg-rose-600 text-white border-rose-300',
+                info: 'bg-slate-800 text-white border-sky-400'
+            };
+            toast.className = `${colors[type] || colors.info} border-2 px-4 py-3 rounded-2xl shadow-xl font-bold text-sm animate-pop pointer-events-auto`;
+            toast.innerHTML = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function showModal(icon, title, bodyHtml) {
+            document.getElementById('modal-icon').innerText = icon;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerHTML = bodyHtml;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- 4. PROFIL SISWA & NAVIGASI HALAMAN ---
+        function saveStudentProfile() {
+            playSound('click');
+            const namaInput = document.getElementById('input-nama').value.trim();
+            const kelasInput = document.getElementById('input-kelas').value;
+
+            if (!namaInput) {
+                showToast('⚠️ Tuliskan nama lengkapmu terlebih dahulu ya!', 'error');
+                document.getElementById('input-nama').focus();
+                return false;
+            }
+
+            appState.studentName = namaInput;
+            appState.studentClass = kelasInput;
+
+            // Simpan ke localStorage agar tidak hilang saat refresh
+            try {
+                localStorage.setItem('mpi_saukabu_nama', namaInput);
+                localStorage.setItem('mpi_saukabu_kelas', kelasInput);
+            } catch (e) {}
+
+            updateStudentDisplay();
+            playSound('correct');
+            showToast(`✅ Data ${namaInput} (${kelasInput}) berhasil disimpan!`, 'success');
+            return true;
+        }
+
+        function updateStudentDisplay() {
+            const badge = document.getElementById('saved-status-badge');
+            const headerInfo = document.getElementById('header-student-info');
+            const evalName = document.getElementById('eval-student-name');
+            const evalClass = document.getElementById('eval-student-class');
+
+            if (appState.studentName) {
+                badge.innerHTML = `<i class="fas fa-check-circle text-emerald-600"></i> Tersimpan: <strong>${appState.studentName}</strong>`;
+                badge.className = 'text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-300';
+                headerInfo.innerText = `${appState.studentName} • ${appState.studentClass}`;
+                evalName.innerText = appState.studentName;
+                evalClass.innerText = appState.studentClass;
+            }
+        }
+
+        function startLearning() {
+            if (!appState.studentName) {
+                const namaInput = document.getElementById('input-nama').value.trim();
+                if (namaInput) {
+                    saveStudentProfile();
+                } else {
+                    showToast('👋 Isi namamu dulu di kotak Data Peserta Didik ya!', 'error');
+                    document.getElementById('input-nama').focus();
+                    return;
+                }
+            }
+            navigateTo('tujuan');
+        }
+
+        function goHome() {
+            playSound('click');
+            navigateTo('cover');
+        }
+
+        function navigateTo(pageId) {
+            playSound('click');
+            const pages = ['cover', 'tujuan', 'awal', 'materi', 'game', 'akhir', 'refleksi'];
+            pages.forEach(p => {
+                const el = document.getElementById('page-' + p);
+                if (el) el.classList.add('hidden');
+            });
+
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            const header = document.getElementById('app-header');
+            const stepIndicator = document.getElementById('step-indicator');
+            const stepNames = {
+                tujuan: '1. Tujuan Pembelajaran',
+                awal: '2. Asesmen Awal',
+                materi: '3. Materi FPB & KPK',
+                game: '4. Game Pulau Saukabu',
+                akhir: '5. Asesmen Akhir',
+                refleksi: '6. Refleksi Belajar'
+            };
+
+            if (pageId === 'cover') {
+                header.classList.add('hidden');
+            } else {
+                header.classList.remove('hidden');
+                stepIndicator.innerText = stepNames[pageId] || 'Belajar Matematika';
+            }
+
+            if (pageId === 'game' && currentGameIdx === 0 && gameScore === 0) {
+                renderGameLevel();
+            }
+            appState.currentPage = pageId;
+        }
+
+        // --- 5. DATA & LOGIKA ASESMEN AWAL (5 STUDI KASUS + FEEDBACK) ---
+        const diagnosticQuestions = [
+            {
+                id: 1,
+                icon: '🍬',
+                story: 'Kasus 1: Budi punya 6 permen. Ia ingin membagikan permen itu ke beberapa teman dengan jumlah yang sama banyak tanpa sisa. Berapa orang teman yang bisa menerima permen Budi?',
+                options: ['2 teman atau 3 teman', '4 teman', '5 teman'],
+                correct: 0,
+                feedbackOk: 'Hebat! 6 bisa dibagi habis oleh 2 (masing-masing 3) dan 3 (masing-masing 2). Itulah yang disebut Faktor Bilangan!',
+                feedbackNo: 'Coba hitung lagi ya: Jika 6 permen dibagi ke 4 atau 5 teman pasti ada sisa. Yang habis membagi 6 adalah 2 atau 3 teman.'
+            },
+            {
+                id: 2,
+                icon: '🚲',
+                story: 'Kasus 2: Lampu teras rumah berkedip setiap 2 detik sekali, sedangkan lampu jalan berkedip setiap 3 detik sekali. Pada detik ke berapa kedua lampu berkedip bersamaan lagi?',
+                options: ['Detik ke-5', 'Detik ke-6', 'Detik ke-7'],
+                correct: 1,
+                feedbackOk: 'Tepat sekali! Kelipatan 2 (2, 4, 6) dan kelipatan 3 (3, 6) bertemu di angka 6. Ini adalah konsep KPK!',
+                feedbackNo: 'Belum tepat. Mari kita urutkan: Lampu A (2, 4, 6) dan Lampu B (3, 6). Mereka bertemu di detik ke-6.'
+            },
+            {
+                id: 3,
+                icon: '🥭',
+                story: 'Kasus 3: Ibu memetik 4 mangga dan 6 jambu. Ibu ingin menaruhnya ke dalam piring dengan jumlah buah yang sama rata di setiap piring. Berapa piring terbanyak yang bisa Ibu pakai?',
+                options: ['2 piring', '3 piring', '4 piring'],
+                correct: 0,
+                feedbackOk: 'Betul! 4 dan 6 sama-sama bisa dibagi 2. Setiap piring berisi 2 mangga dan 3 jambu. Ini konsep FPB!',
+                feedbackNo: 'Hampir benar! 4 mangga tidak bisa dibagi rata ke 3 piring. Angka terbesar yang bisa membagi 4 dan 6 adalah 2 piring.'
+            },
+            {
+                id: 4,
+                icon: '⚽',
+                story: 'Kasus 4: Jika di dalam soal cerita tertulis kata "berlatih bersama-sama lagi setiap beberapa hari sekali", cara apa yang sebaiknya kita gunakan?',
+                options: ['Mencari FPB', 'Mencari KPK', 'Pengurangan biasa'],
+                correct: 1,
+                feedbackOk: 'Pintar! Kata kunci "bersama-sama lagi" atau "setiap ... hari sekali" menandakan kita memakai KPK.',
+                feedbackNo: 'Ingat kata kuncinya ya: Jika menanyakan waktu kejadian bersama-sama lagi, kita menggunakan KPK.'
+            },
+            {
+                id: 5,
+                icon: '🎒',
+                story: 'Kasus 5: Pak Guru Snanfi ingin membagikan 10 buku tulis dan 15 pensil ke dalam paket hadiah sama banyak. Kata kunci "dibagikan sama banyak" menunjukkan soal ini diselesaikan dengan...',
+                options: ['KPK', 'Perkalian silang', 'FPB'],
+                correct: 2,
+                feedbackOk: 'Luar biasa! Membagi benda ke dalam paket-paket sama banyak adalah ciri khas soal FPB.',
+                feedbackNo: 'Perhatikan kata "dibagikan sama banyak". Untuk membagi kelompok sama rata, kita memakai FPB.'
+            }
+        ];
+
+        function renderDiagnosticQuiz() {
+            const container = document.getElementById('diagnostic-container');
+            container.innerHTML = diagnosticQuestions.map((q, index) => `
+                <div class="bg-purple-50/70 border-2 border-purple-200 rounded-3xl p-4 sm:p-5">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="text-3xl bg-white p-2 rounded-2xl shadow-sm">${q.icon}</span>
+                        <p class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed">${q.story}</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        ${q.options.map((opt, optIdx) => `
+                            <button 
+                                onclick="answerDiagnostic(${index}, ${optIdx})" 
+                                id="diag-btn-${index}-${optIdx}"
+                                class="diag-opt-${index} btn-3d bg-white hover:bg-purple-100 border-2 border-purple-300 text-slate-800 font-bold py-2.5 px-4 rounded-2xl text-sm text-left flex items-center gap-2"
+                            >
+                                <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center text-xs font-extrabold shrink-0">
+                                    ${['A', 'B', 'C'][optIdx]}
+                                </span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="diag-feedback-${index}" class="hidden mt-3 p-3.5 rounded-2xl text-sm font-bold animate-pop"></div>
+                </div>
+            `).join('');
+        }
+
+        function answerDiagnostic(qIdx, optIdx) {
+            const q = diagnosticQuestions[qIdx];
+            const isCorrect = optIdx === q.correct;
+            appState.diagnosticAnswers[qIdx] = optIdx;
+
+            document.querySelectorAll(`.diag-opt-${qIdx}`).forEach((btn, idx) => {
+                btn.classList.remove('bg-emerald-500', 'bg-rose-500', 'text-white', 'border-emerald-600', 'border-rose-600');
+                btn.classList.add('bg-white', 'text-slate-800');
+                if (idx === optIdx) {
+                    btn.classList.remove('bg-white', 'text-slate-800');
+                    if (isCorrect) {
+                        btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+                    } else {
+                        btn.classList.add('bg-rose-500', 'text-white', 'border-rose-600');
+                    }
+                }
+            });
+
+            const fbBox = document.getElementById(`diag-feedback-${qIdx}`);
+            fbBox.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-amber-100', 'text-amber-900');
+            if (isCorrect) {
+                playSound('correct');
+                fbBox.classList.add('bg-emerald-100', 'text-emerald-900');
+                fbBox.innerHTML = `🌟 <strong>Tanggapan Pak Guru:</strong> ${q.feedbackOk}`;
+            } else {
+                playSound('wrong');
+                fbBox.classList.add('bg-amber-100', 'text-amber-900');
+                fbBox.innerHTML = `💡 <strong>Tanggapan Pak Guru:</strong> ${q.feedbackNo}`;
+            }
+        }
+
+        // --- 6. MATERI INTERAKTIF (TAB & MESIN FAKTOR) ---
+        function switchMateriTab(tabNum) {
+            playSound('click');
+            document.querySelectorAll('.materi-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('materi-content-' + tabNum).classList.remove('hidden');
+
+            document.querySelectorAll('.materi-tab').forEach((btn, idx) => {
+                if (idx + 1 === tabNum) {
+                    btn.className = 'materi-tab btn-3d bg-emerald-500 text-white font-extrabold py-3 px-3 rounded-2xl text-xs sm:text-sm';
+                } else {
+                    btn.className = 'materi-tab btn-3d bg-slate-100 text-slate-700 font-extrabold py-3 px-3 rounded-2xl text-xs sm:text-sm';
+                }
+            });
+        }
+
+        function showInteractiveFactors(num) {
+            playSound('correct');
+            const factors = [];
+            const pairs = [];
+            for (let i = 1; i <= num; i++) {
+                if (num % i === 0) {
+                    factors.push(i);
+                    if (i <= num / i) {
+                        pairs.push(`${i} × ${num / i} = ${num}`);
+                    }
+                }
+            }
+            const resBox = document.getElementById('factor-machine-result');
+            resBox.innerHTML = `
+                <div class="text-emerald-700 text-base mb-1">✨ Perkalian pembentuk angka <strong>${num}</strong>:</div>
+                <div class="flex flex-wrap gap-2 mb-2">
+                    ${pairs.map(p => `<span class="bg-sky-100 text-sky-900 px-3 py-1 rounded-xl text-xs sm:text-sm">${p}</span>`).join('')}
+                </div>
+                <div class="bg-emerald-50 p-2.5 rounded-xl text-slate-800 text-sm">
+                    Jadi, semua faktor dari <strong>${num}</strong> adalah: <span class="text-emerald-700 font-extrabold">${factors.join(', ')}</span>
+                </div>
+            `;
+        }
+
+        // --- 7. GAME EDUKASI BERILUSTRASI (PETUALANGAN PULAU SAUKABU) ---
+        const gameLevels = [
+            {
+                badge: 'MISI 1 • FAKTOR BILANGAN',
+                question: 'Nelayan Saukabu menangkap 10 ekor ikan. Ikan akan ditaruh ke keranjang sama rata. Angka mana yang BUKAN faktor dari 10?',
+                hint: 'Petunjuk: Coba bagi 10 dengan angka pilihan di bawah. Mana yang bersisa?',
+                svg: `<svg class="w-48 h-28" viewBox="0 0 200 110">
+                        <rect width="200" height="110" rx="16" fill="#BAE6FD"/>
+                        <path d="M0 75 Q50 65 100 75 T200 75 L200 110 L0 110 Z" fill="#0284C7"/>
+                        <path d="M55 70 L145 70 L130 88 L70 88 Z" fill="#D97706"/>
+                        <line x1="100" y1="30" x2="100" y2="70" stroke="#78350F" stroke-width="4"/>
+                        <polygon points="100,32 135,62 100,62" fill="#FEF08A"/>
+                        <circle cx="35" cy="25" r="14" fill="#FACC15"/>
+                        <text x="100" y="103" font-size="12" font-weight="bold" fill="white" text-anchor="middle">10 Ekor Ikan Segar 🐟</text>
+                      </svg>`,
+                options: [
+                    { label: 'Angka 2', icon: '🧺' },
+                    { label: 'Angka 4', icon: '❌' },
+                    { label: 'Angka 5', icon: '🧺' }
+                ],
+                correct: 1
+            },
+            {
+                badge: 'MISI 2 • KPK DI DERMAGA',
+                question: 'Kapal Motor A singgah tiap 2 hari sekali. Kapal B singgah tiap 3 hari sekali. Hari ini bertemu, berapa hari lagi mereka bertemu lagi?',
+                hint: 'Petunjuk: Cari kelipatan persekutuan terkecil (KPK) dari 2 dan 3.',
+                svg: `<svg class="w-48 h-28" viewBox="0 0 200 110">
+                        <rect width="200" height="110" rx="16" fill="#E0E7FF"/>
+                        <path d="M0 80 Q50 72 100 80 T200 80 L200 110 L0 110 Z" fill="#2563EB"/>
+                        <rect x="25" y="55" width="55" height="22" rx="6" fill="#EF4444"/>
+                        <rect x="38" y="42" width="28" height="14" rx="3" fill="#FFFFFF"/>
+                        <rect x="115" y="55" width="55" height="22" rx="6" fill="#10B981"/>
+                        <rect x="128" y="42" width="28" height="14" rx="3" fill="#FFFFFF"/>
+                        <text x="100" y="25" font-size="12" font-weight="bold" fill="#1E3A8A" text-anchor="middle">🚢 2 Hari & 3 Hari ⛴️</text>
+                      </svg>`,
+                options: [
+                    { label: '5 Hari Lagi', icon: '📅' },
+                    { label: '6 Hari Lagi', icon: '🌟' },
+                    { label: '8 Hari Lagi', icon: '📅' }
+                ],
+                correct: 1
+            },
+            {
+                badge: 'MISI 3 • FPB PANEN BUAH',
+                question: 'Siswa kelas V memanen 6 buah kelapa dan 9 buah pisang untuk dibagikan ke tetangga sama banyak. Berapa tetangga terbanyak yang dapat?',
+                hint: 'Petunjuk: Cari FPB dari 6 dan 9!',
+                svg: `<svg class="w-48 h-28" viewBox="0 0 200 110">
+                        <rect width="200" height="110" rx="16" fill="#DCFCE7"/>
+                        <rect x="0" y="85" width="200" height="25" fill="#22C55E"/>
+                        <circle cx="65" cy="60" r="18" fill="#78350F"/>
+                        <circle cx="60" cy="55" r="3" fill="#451A03"/>
+                        <circle cx="70" cy="55" r="3" fill="#451A03"/>
+                        <path d="M120 72 Q145 78 155 42 Q138 62 120 72 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+                        <text x="100" y="24" font-size="12" font-weight="bold" fill="#14532D" text-anchor="middle">6 Kelapa & 9 Pisang</text>
+                      </svg>`,
+                options: [
+                    { label: '2 Tetangga', icon: '🏠' },
+                    { label: '3 Tetangga', icon: '🎁' },
+                    { label: '6 Tetangga', icon: '🏠' }
+                ],
+                correct: 1
+            },
+            {
+                badge: 'MISI 4 • LAMPU MERCUSUAR',
+                question: 'Lampu mercusuar menyala tiap 4 detik dan lampu pelabuhan tiap 6 detik. Tiap berapa detik keduanya menyala bersama?',
+                hint: 'Petunjuk: Kelipatan 4 (4, 8, 12...) dan kelipatan 6 (6, 12...).',
+                svg: `<svg class="w-48 h-28" viewBox="0 0 200 110">
+                        <rect width="200" height="110" rx="16" fill="#1E293B"/>
+                        <polygon points="88,95 112,95 106,35 94,35" fill="#F8FAFC"/>
+                        <rect x="92" y="50" width="16" height="12" fill="#EF4444"/>
+                        <rect x="90" y="70" width="20" height="12" fill="#EF4444"/>
+                        <circle cx="100" cy="28" r="9" fill="#FACC15"/>
+                        <polygon points="100,28 175,12 175,44" fill="#FEF08A" opacity="0.45"/>
+                        <polygon points="100,28 25,12 25,44" fill="#FEF08A" opacity="0.45"/>
+                      </svg>`,
+                options: [
+                    { label: '10 Detik', icon: '⏱️' },
+                    { label: '12 Detik', icon: '💡' },
+                    { label: '24 Detik', icon: '⏱️' }
+                ],
+                correct: 1
+            },
+            {
+                badge: 'MISI 5 • PAKET ALAT TULIS',
+                question: 'Pak Guru Snanfi punya 12 buku dan 16 pensil. Semua dimasukkan ke kantong hadiah sama rata. Berapa kantong paling banyak?',
+                hint: 'Petunjuk: Cari faktor terbesar yang sama dari 12 dan 16.',
+                svg: `<svg class="w-48 h-28" viewBox="0 0 200 110">
+                        <rect width="200" height="110" rx="16" fill="#FEF3C7"/>
+                        <rect x="45" y="35" width="42" height="50" rx="5" fill="#3B82F6"/>
+                        <rect x="52" y="43" width="28" height="10" rx="2" fill="#FFFFFF"/>
+                        <rect x="125" y="30" width="12" height="55" rx="2" fill="#F59E0B"/>
+                        <polygon points="125,30 137,30 131,18" fill="#FDE68A"/>
+                        <text x="100" y="102" font-size="11" font-weight="bold" fill="#92400E" text-anchor="middle">12 Buku & 16 Pensil</text>
+                      </svg>`,
+                options: [
+                    { label: '4 Kantong', icon: '🎒' },
+                    { label: '6 Kantong', icon: '📦' },
+                    { label: '8 Kantong', icon: '📦' }
+                ],
+                correct: 0
+            },
+            {
+                badge: 'MISI 6 • LATIHAN PRAMUKA',
+                question: 'Regu Elang latihan tiap 5 hari sekali, Regu Rajawali tiap 10 hari sekali. Berapa hari lagi mereka latihan bersama?',
+                hint: 'Petunjuk: Kelipatan 5 adalah 5, 10, 15... Kelipatan 10 adalah 10, 20...',
+                svg: `<svg class="w-48 h-28" viewBox="0 0 200 110">
+                        <rect width="200" height="110" rx="16" fill="#ECFCCB"/>
+                        <polygon points="100,25 55,90 145,90" fill="#15803D"/>
+                        <polygon points="100,25 85,90 115,90" fill="#166534"/>
+                        <line x1="100" y1="12" x2="100" y2="25" stroke="#78350F" stroke-width="3"/>
+                        <polygon points="100,12 120,17 100,22" fill="#EF4444"/>
+                        <text x="100" y="104" font-size="11" font-weight="bold" fill="#14532D" text-anchor="middle">Kemah Pramuka Saukabu ⛺</text>
+                      </svg>`,
+                options: [
+                    { label: '5 Hari Lagi', icon: '⛺' },
+                    { label: '10 Hari Lagi', icon: '🏆' },
+                    { label: '15 Hari Lagi', icon: '⛺' }
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentGameIdx = 0;
+        let gameScore = 0;
+        let gameLocked = false;
+
+        function initGame() {
+            playSound('click');
+            currentGameIdx = 0;
+            gameScore = 0;
+            gameLocked = false;
+            renderGameLevel();
+        }
+
+        function renderGameLevel() {
+            const levelDisplay = document.getElementById('game-level-display');
+            const scoreDisplay = document.getElementById('game-score-display');
+            const fbBanner = document.getElementById('game-feedback-banner');
+            fbBanner.classList.add('hidden');
+
+            if (currentGameIdx >= gameLevels.length) {
+                playSound('win');
+                document.getElementById('game-illustration-box').innerHTML = `<div class="text-6xl animate-bounce">🏆🎉🏝️</div>`;
+                document.getElementById('game-badge-type').innerText = 'MISI SELESAI!';
+                document.getElementById('game-question-text').innerText = `Hebat! Kamu menyelesaikan Petualangan Pulau Saukabu dengan skor ${gameScore} poin!`;
+                document.getElementById('game-hint-text').innerText = 'Sekarang kamu siap mengerjakan Asesmen Akhir!';
+                document.getElementById('game-options-grid').innerHTML = `
+                    <button onclick="initGame()" class="btn-3d bg-amber-400 text-slate-900 font-extrabold py-3 px-4 rounded-2xl">Main Lagi</button>
+                    <button onclick="navigateTo('akhir')" class="btn-3d bg-emerald-500 text-white font-extrabold py-3 px-4 rounded-2xl sm:col-span-2">Lanjut ke Asesmen Akhir →</button>
+                `;
+                return;
+            }
+
+            const lvl = gameLevels[currentGameIdx];
+            levelDisplay.innerText = `${currentGameIdx + 1} / ${gameLevels.length}`;
+            scoreDisplay.innerText = gameScore;
+
+            document.getElementById('game-illustration-box').innerHTML = lvl.svg;
+            document.getElementById('game-badge-type').innerText = lvl.badge;
+            document.getElementById('game-question-text').innerText = lvl.question;
+            document.getElementById('game-hint-text').innerText = lvl.hint;
+
+            const grid = document.getElementById('game-options-grid');
+            grid.innerHTML = lvl.options.map((opt, idx) => `
+                <button onclick="checkGameAnswer(${idx})" class="btn-3d bg-sky-50 hover:bg-amber-100 border-2 border-sky-300 rounded-2xl p-3.5 text-center transition">
+                    <div class="text-3xl mb-1">${opt.icon}</div>
+                    <div class="font-extrabold text-slate-800 text-sm sm:text-base">${opt.label}</div>
+                </button>
+            `).join('');
+            gameLocked = false;
+        }
+
+        function checkGameAnswer(selectedIdx) {
+            if (gameLocked) return;
+            gameLocked = true;
+
+            const lvl = gameLevels[currentGameIdx];
+            const fbBanner = document.getElementById('game-feedback-banner');
+            fbBanner.classList.remove('hidden', 'bg-emerald-500', 'bg-rose-500', 'text-white');
+
+            if (selectedIdx === lvl.correct) {
+                playSound('correct');
+                gameScore += 100;
+                document.getElementById('game-score-display').innerText = gameScore;
+                fbBanner.classList.add('bg-emerald-500', 'text-white');
+                fbBanner.innerHTML = '🎉 Benar Sekali! +100 Poin! Meluncur ke misi berikutnya...';
+            } else {
+                playSound('wrong');
+                fbBanner.classList.add('bg-rose-500', 'text-white');
+                fbBanner.innerHTML = `😅 Kurang tepat! Jawaban benarnya adalah: <u>${lvl.options[lvl.correct].label}</u>`;
+            }
+
+            setTimeout(() => {
+                currentGameIdx++;
+                renderGameLevel();
+            }, 1700);
+        }
+
+        // --- 8. ASESMEN AKHIR (10 SOAL PG RAMAH LITERASI & NUMERASI) ---
+        const finalQuizQuestions = [
+            {
+                q: 'Bilangan yang dapat membagi habis angka 8 tanpa sisa adalah...',
+                options: ['1, 2, 4, dan 8', '1, 3, 5, dan 8', '2, 3, 4, dan 6', '1, 2, 3, dan 8'],
+                answer: 0
+            },
+            {
+                q: 'Faktor pembentuk dari bilangan 12 yang benar adalah...',
+                options: ['1, 2, 5, 6, 12', '1, 2, 3, 4, 6, 12', '2, 4, 6, 8, 12', '1, 3, 5, 12'],
+                answer: 1
+            },
+            {
+                q: 'Kelipatan dari bilangan 4 yang kurang dari 15 adalah...',
+                options: ['4, 6, 8, 10', '4, 8, 12', '4, 9, 12', '2, 4, 8, 14'],
+                answer: 1
+            },
+            {
+                q: 'Faktor Persekutuan Terbesar (FPB) dari 6 dan 8 adalah...',
+                options: ['2', '4', '6', '12'],
+                answer: 0
+            },
+            {
+                q: 'Kelipatan Persekutuan Terkecil (KPK) dari 3 dan 5 adalah...',
+                options: ['8', '10', '15', '30'],
+                answer: 2
+            },
+            {
+                q: 'Ibu punya 10 kue dan 15 permen. Kue dan permen dimasukkan ke dalam kantong plastik sama banyak. Berapa kantong paling banyak yang dibutuhkan Ibu?',
+                options: ['3 kantong', '5 kantong', '10 kantong', '15 kantong'],
+                answer: 1
+            },
+            {
+                q: 'Andi berenang setiap 4 hari sekali. Budi berenang setiap 6 hari sekali. Jika hari ini mereka berenang bersama, berapa hari lagi mereka akan berenang bersama-sama?',
+                options: ['8 hari lagi', '10 hari lagi', '12 hari lagi', '24 hari lagi'],
+                answer: 2
+            },
+            {
+                q: 'Di dalam soal cerita matematika, kata kunci "dibagi sama banyak ke beberapa kotak" menandakan soal tersebut diselesaikan memakai...',
+                options: ['KPK', 'FPB', 'Pengurangan', 'Pembagian bersisa'],
+                answer: 1
+            },
+            {
+                q: 'Lampu merah menyala setiap 2 menit, dan lampu hijau menyala setiap 5 menit. Setiap berapa menit kedua lampu menyala bersama-sama?',
+                options: ['7 menit', '10 menit', '12 menit', '15 menit'],
+                answer: 1
+            },
+            {
+                q: 'Pak Guru Snanfi memiliki 12 penghapus dan 18 pensil untuk hadiah siswa. Setiap bungkus berisi penghapus dan pensil sama rata. Berapa bungkus terbanyak yang bisa dibuat?',
+                options: ['3 bungkus', '4 bungkus', '6 bungkus', '12 bungkus'],
+                answer: 2
+            }
+        ];
+
+        function renderFinalQuiz() {
+            const container = document.getElementById('final-quiz-container');
+            container.innerHTML = finalQuizQuestions.map((item, qIdx) => `
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-4 sm:p-5">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="w-8 h-8 rounded-xl bg-rose-500 text-white font-extrabold flex items-center justify-center shrink-0 text-sm">
+                            ${qIdx + 1}
+                        </span>
+                        <p class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed">${item.q}</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-11">
+                        ${item.options.map((opt, optIdx) => {
+                            const letter = ['A', 'B', 'C', 'D'][optIdx];
+                            return `
+                                <button 
+                                    onclick="selectFinalOption(${qIdx}, ${optIdx})" 
+                                    id="final-opt-${qIdx}-${optIdx}"
+                                    class="final-opt-group-${qIdx} bg-white hover:bg-rose-50 border-2 border-slate-300 text-slate-800 font-bold py-2.5 px-4 rounded-2xl text-sm text-left flex items-center gap-2.5 transition"
+                                >
+                                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-extrabold flex items-center justify-center text-xs shrink-0">
+                                        ${letter}
+                                    </span>
+                                    <span>${opt}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectFinalOption(qIdx, optIdx) {
+            playSound('click');
+            appState.finalAnswers[qIdx] = optIdx;
+
+            document.querySelectorAll(`.final-opt-group-${qIdx}`).forEach((btn, idx) => {
+                if (idx === optIdx) {
+                    btn.className = `final-opt-group-${qIdx} bg-sky-500 border-2 border-sky-700 text-white font-extrabold py-2.5 px-4 rounded-2xl text-sm text-left flex items-center gap-2.5 shadow`;
+                } else {
+                    btn.className = `final-opt-group-${qIdx} bg-white hover:bg-rose-50 border-2 border-slate-300 text-slate-800 font-bold py-2.5 px-4 rounded-2xl text-sm text-left flex items-center gap-2.5 transition`;
+                }
+            });
+
+            const answeredCount = Object.keys(appState.finalAnswers).length;
+            document.getElementById('eval-answered-count').innerText = `Terjawab: ${answeredCount} / 10`;
+        }
+
+        function saveFinalAssessment() {
+            const answeredCount = Object.keys(appState.finalAnswers).length;
+            if (answeredCount < 10) {
+                playSound('wrong');
+                showToast(`⚠️ Kamu baru menjawab ${answeredCount} dari 10 soal. Lengkapi semua dulu ya!`, 'error');
+                return false;
+            }
+
+            let correctCount = 0;
+            finalQuizQuestions.forEach((item, idx) => {
+                if (appState.finalAnswers[idx] === item.answer) {
+                    correctCount++;
+                }
+            });
+
+            const score = correctCount * 10;
+            appState.finalScore = score;
+            appState.finalCorrectCount = correctCount;
+
+            // Tampilkan Kartu Skor
+            const scoreCard = document.getElementById('final-score-card');
+            scoreCard.classList.remove('hidden');
+            document.getElementById('score-student-label').innerText = `${appState.studentName || 'Peserta Didik'} • ${appState.studentClass}`;
+            document.getElementById('final-numeric-score').innerText = score;
+            document.getElementById('final-correct-detail').innerText = `Benar ${correctCount} dari 10 soal`;
+
+            let comment = '';
+            if (score >= 80) {
+                comment = 'Luar biasa! Kamu sudah sangat mahir menerapkan FPB dan KPK dalam kehidupan sehari-hari!';
+            } else if (score >= 60) {
+                comment = 'Bagus! Terus berlatih membaca kata kunci soal cerita agar nilaimu makin sempurna!';
+            } else {
+                comment = 'Tetap semangat belajar! Kamu bisa mengulang membaca bagian Materi lalu mencoba lagi ya!';
+            }
+            document.getElementById('final-teacher-comment').innerText = comment;
+
+            playSound('win');
+            showToast('✅ Jawaban dan Nilai berhasil disimpan!', 'success');
+            scoreCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return true;
+        }
+
+        async function sendFinalAssessment() {
+            if (appState.finalScore === null) {
+                const savedOk = saveFinalAssessment();
+                if (!savedOk) return;
+            }
+
+            const nama = appState.studentName || 'Siswa SD Negeri 05 Saukabu';
+            const kelas = appState.studentClass;
+            const nilai = appState.finalScore;
+            const benar = appState.finalCorrectCount;
+            const waktu = new Date().toLocaleString('id-ID');
+
+            // Kirim data otomatis ke Google Sheets melalui Google Apps Script
+            if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith("https://")) {
+                showToast('⏳ Sedang mengirim nilai ke Google Sheets Pak Guru...', 'info');
+                try {
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8',
+                        },
+                        body: JSON.stringify({
+                            waktu: waktu,
+                            nama: nama,
+                            kelas: kelas,
+                            benar: benar,
+                            nilai: nilai,
+                            refleksi: appState.reflectionNote || '-'
+                        })
+                    });
+                    showToast('✅ Nilai berhasil terkirim ke Google Sheets!', 'success');
+                } catch (error) {
+                    console.error("Gagal kirim ke Google Sheets:", error);
+                    showToast('⚠️ Gagal terhubung ke jaringan, gunakan tombol salin laporan.', 'error');
+                }
+            }
+
+            playSound('win');
+
+            // Tampilkan bukti pengiriman digital & opsi salin laporan untuk guru
+            showModal(
+                '📨',
+                'Terkirim ke Pak Guru Snanfi!',
+                `
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-left text-sm space-y-1.5 mb-3">
+                    <div><strong>Sekolah:</strong> SD Negeri 05 Saukabu</div>
+                    <div><strong>Guru:</strong> Pak Guru Snanfi</div>
+                    <div><strong>Nama Siswa:</strong> ${nama}</div>
+                    <div><strong>Kelas:</strong> ${kelas}</div>
+                    <div><strong>Nilai Asesmen Akhir:</strong> <span class="text-emerald-600 font-extrabold text-base">${nilai} / 100</span></div>
+                    <div><strong>Waktu Kirim:</strong> ${waktu}</div>
+                </div>
+                <p class="text-xs text-slate-500">Laporan hasil belajarmu sudah tercatat rapi. Klik tombol di bawah untuk menyalin laporan jika ingin dikirim lewat WhatsApp grup kelas.</p>
+                <button onclick="copyResultText()" class="mt-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 px-4 rounded-xl text-xs w-full">
+                    <i class="fas fa-copy mr-1"></i> Salin Laporan Nilai
+                </button>
+                `
+            );
+        }
+
+        function copyResultText() {
+            const nama = appState.studentName || 'Siswa';
+            const kelas = appState.studentClass;
+            const nilai = appState.finalScore !== null ? appState.finalScore : 0;
+            const benar = appState.finalCorrectCount;
+            const textToCopy = `HASIL BELAJAR MPI MATEMATIKA\nSekolah: SD Negeri 05 Saukabu\nGuru: Pak Guru Snanfi\nNama Siswa: ${nama}\nKelas: ${kelas}\nBenar: ${benar}/10\nNilai Akhir: ${nilai}`;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = textToCopy;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋 Laporan nilai berhasil disalin!', 'success');
+            } catch (e) {
+                showToast('Gagal menyalin otomatis.', 'error');
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        // --- 9. REFLEKSI PENGALAMAN BELAJAR ---
+        function selectMood(moodText, btnEl) {
+            playSound('click');
+            appState.reflectionMood = moodText;
+            document.querySelectorAll('.mood-btn').forEach(b => {
+                b.classList.remove('bg-amber-200', 'border-amber-500', 'scale-105');
+                b.classList.add('bg-slate-50', 'border-slate-200');
+            });
+            btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+            btnEl.classList.add('bg-amber-200', 'border-amber-500', 'scale-105');
+        }
+
+        function toggleFavPart(partName, btnEl) {
+            playSound('click');
+            const idx = appState.reflectionParts.indexOf(partName);
+            if (idx > -1) {
+                appState.reflectionParts.splice(idx, 1);
+                btnEl.className = 'fav-part-btn bg-slate-100 border-2 border-slate-200 px-4 py-2 rounded-xl font-bold text-sm';
+            } else {
+                appState.reflectionParts.push(partName);
+                btnEl.className = 'fav-part-btn bg-teal-500 text-white border-2 border-teal-700 px-4 py-2 rounded-xl font-bold text-sm shadow';
+            }
+        }
+
+        function submitReflection() {
+            const note = document.getElementById('reflection-text').value.trim();
+            if (!appState.reflectionMood && !note) {
+                playSound('wrong');
+                showToast('💭 Pilih perasaanmu atau tulis sedikit cerita belajarmu dulu ya!', 'error');
+                return;
+            }
+            appState.reflectionNote = note;
+            playSound('win');
+
+            const nama = appState.studentName || 'Anak Hebat';
+            showModal(
+                '🌟',
+                `Terima Kasih, ${nama}!`,
+                `
+                <p class="mb-3">Refleksi belajarmu sudah tersimpan dengan baik. Pak Guru Snanfi sangat bangga dengan semangat belajarmu hari ini di <strong>SD Negeri 05 Saukabu</strong>!</p>
+                <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3 text-left text-xs text-slate-700 space-y-1">
+                    <div><strong>Perasaan:</strong> ${appState.reflectionMood || 'Senang belajar'}</div>
+                    <div><strong>Bagian Favorit:</strong> ${appState.reflectionParts.join(', ') || 'Semua bagian'}</div>
+                    <div><strong>Catatan:</strong> ${note || '-'}</div>
+                </div>
+                `
+            );
+        }
+
+        // --- 10. INISIALISASI SAAT HALAMAN DIMUAT ---
+        window.onload = function () {
+            try {
+                const savedNama = localStorage.getItem('mpi_saukabu_nama');
+                const savedKelas = localStorage.getItem('mpi_saukabu_kelas');
+                if (savedNama) {
+                    appState.studentName = savedNama;
+                    document.getElementById('input-nama').value = savedNama;
+                }
+                if (savedKelas) {
+                    appState.studentClass = savedKelas;
+                    document.getElementById('input-kelas').value = savedKelas;
+                }
+                updateStudentDisplay();
+            } catch (e) {}
+
+            renderDiagnosticQuiz();
+            renderFinalQuiz();
+            renderGameLevel();
+        };
+    </script>
+</body>
+</html>
